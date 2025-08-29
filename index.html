@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PUXA DADOS VIP</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: black;
+      color: #0f0;
+      font-family: 'Courier New', monospace;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 36px;
+      margin-bottom: 20px;
+    }
+
+    select, input, button {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      font-size: 16px;
+      background-color: black;
+      color: #0f0;
+      border: 2px solid #0f0;
+      box-sizing: border-box;
+    }
+
+    button:hover {
+      background-color: #0f0;
+      color: black;
+      cursor: pointer;
+    }
+
+    #resultado {
+      margin-top: 20px;
+      padding: 15px;
+      border: 1px solid #0f0;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .btn-copy {
+      margin-top: 10px;
+      background-color: #0f0;
+      color: black;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover {
+      background-color: black;
+      color: #0f0;
+      border: 2px solid #0f0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>PUXA DADOS</h1>
+
+  <select id="tipo" onchange="mostrarExemplo()">
+    <option value="">-- Escolha uma consulta --</option>
+    <option value="cpf">CPF</option>
+    <option value="nome">NOME</option>
+    <option value="placa">PLACA</option>
+    <option value="cnpj">CNPJ</option>
+    <option value="ip">IP</option>
+    <option value="cep">CEP</option>
+    <option value="bin">BIN</option>
+    <option value="email">EMAIL</option>
+    <option value="ddd">DDD</option>
+  </select>
+
+  <input type="text" id="entrada" placeholder="Digite aqui..."/>
+  <button onclick="consultar()">Consultar</button>
+
+  <div id="resultado" style="display:none;"></div>
+  <button class="btn-copy" onclick="copiarResultado()" style="display:none;">Copiar Resultado</button>
+</div>
+
+<script>
+function mostrarExemplo() {
+  const tipo = document.getElementById('tipo').value;
+  const entrada = document.getElementById('entrada');
+  if(tipo === "cpf") entrada.placeholder = "Ex: 12345678909";
+  else if(tipo === "nome") entrada.placeholder = "Ex: JOÃO SILVA";
+  else if(tipo === "placa") entrada.placeholder = "Ex: ABC1234";
+  else if(tipo === "cnpj") entrada.placeholder = "Ex: 12345678000195 ";
+  else if(tipo === "ip") entrada.placeholder = "Ex: 8.8.8.8";
+  else if(tipo === "cep") entrada.placeholder = "Ex: 01001-000";
+  else if(tipo === "bin") entrada.placeholder = "Ex: 45717360";
+  else if(tipo === "email") entrada.placeholder = "Ex: exemplo@gmail.com";
+  else if(tipo === "ddd") entrada.placeholder = "Ex: 11";
+}
+
+function copiarResultado() {
+  const resultado = document.getElementById('resultado');
+  navigator.clipboard.writeText(resultado.innerText);
+  alert("Resultado copiado!");
+}
+
+async function consultar() {
+  const tipo = document.getElementById('tipo').value;
+  const valor = document.getElementById('entrada').value.trim();
+  const resultadoDiv = document.getElementById('resultado');
+  const btnCopy = document.querySelector('.btn-copy');
+
+  if(!tipo || !valor) {
+    alert("Escolha um tipo e digite um valor!");
+    return;
+  }
+
+  resultadoDiv.style.display = 'block';
+  resultadoDiv.innerText = "Consultando...";
+
+  try {
+    let res, data;
+
+    if(tipo === "cpf") {
+      res = await fetch(`https://world-ecletix.onrender.com/api/consulta/cpf/${encodeURIComponent(valor)}`);
+      data = await res.json();
+      resultadoDiv.innerText = JSON.stringify(data, null, 2);
+
+    } else if(tipo === "nome") {
+      res = await fetch(`https://world-ecletix.onrender.com/api/consulta/nome/${encodeURIComponent(valor)}`);
+      data = await res.json();
+      resultadoDiv.innerText = JSON.stringify(data, null, 2);
+
+    } else if(tipo === "placa") {
+      res = await fetch(`https://brasilapi.com.br/api/veiculos/v1/${valor}`);
+      data = await res.json();
+      resultadoDiv.innerText = JSON.stringify(data, null, 2);
+
+    } else if(tipo === "cnpj") {
+      res = await fetch(`https://world-ecletix.onrender.com/api/consulta/cnpj/${encodeURIComponent(valor)}`);
+      data = await res.json();
+      resultadoDiv.innerText = JSON.stringify(data, null, 2);
+
+    } else if(tipo === "ip") {
+      res = await fetch(`https://ipwho.is/${valor}`);
+      data = await res.json();
+      resultadoDiv.innerText = JSON.stringify(data, null, 2);
+
+    } else if(tipo === "cep") {
+      res = await fetch(`https://viacep.com.br/ws/${valor}/json/`);
+      data = await res.json();
+      resultadoDiv.innerText = JSON.stringify(data, null, 2);
+
+    } else if(tipo === "bin") {
+      res = await fetch(`https://lookup.binlist.net/${valor}`);
+      data = await res.json();
+      resultadoDiv.innerText = JSON.stringify(data, null, 2);
+
+    } else if(tipo === "email") {
+      res = await fetch(`https://api.eva.pingutil.com/email?email=${valor}`);
+      data = await res.json();
+      resultadoDiv.innerText = JSON.stringify(data, null, 2);
+
+    } else if(tipo === "ddd") {
+      res = await fetch(`https://brasilapi.com.br/api/ddd/v1/${valor}`);
+      data = await res.json();
+      resultadoDiv.innerText = JSON.stringify(data, null, 2);
+    }
+
+    btnCopy.style.display = 'block';
+
+  } catch(err) {
+    resultadoDiv.innerText = "Erro ao consultar, verifique o valor digitado.";
+    btnCopy.style.display = 'none';
+    console.error(err);
+  }
+}
+</script>
+
+</body>
+</html>
